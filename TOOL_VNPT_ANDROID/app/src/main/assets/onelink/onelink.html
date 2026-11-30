@@ -628,6 +628,154 @@ pre{max-width:100%!important;overflow:auto!important}
 #serialActionRow #resetPortBtn{background:#dc2626;color:#fff}
 @media(max-width:380px){#serialActionRow{grid-template-columns:minmax(0,1fr) 105px;gap:6px}#serialActionRow button{font-size:13px;padding:7px 4px}}
 </style>
+<style id="fixwan-blue-theme">
+/* Đồng bộ tông màu form mẹ theo form phụ; giữ nguyên bố cục, kích thước và font hiện có. */
+:root{color-scheme:light;background:#eef5fc;color:#172b45}
+body{background:#eef5fc!important;color:#172b45!important}
+header{background:linear-gradient(110deg,#0759ad,#0876cf)!important;color:#fff!important}
+.card{background:linear-gradient(180deg,#ffffff 0%,#f5faff 100%)!important;border:1px solid #d5e5f5!important;box-shadow:0 3px 14px rgba(22,83,145,.10)!important}
+input,select,textarea{background:#fff!important;border-color:#bfd2e7!important;color:#172b45!important}
+.menu-btn{background:linear-gradient(180deg,#fff,#f1f7ff)!important;border-color:#cbdff2!important;color:#17416b!important}
+.menu-btn span{color:#58738f!important}
+.status{background:#e8f2fc!important;color:#21466d!important}
+.status.ok{background:#e8f7ef!important;color:#166534!important}
+.status.err{background:#fff0f0!important;color:#991b1b!important}
+.item{background:#f8fbff!important;border-color:#d4e3f2!important}
+.back,button.secondary{background:#e7f1fc!important;color:#174a7e!important}
+button:not(.menu-btn):not(.secondary):not(.danger):not(.back){background:linear-gradient(110deg,#0872c8,#0759ad)!important;color:#fff!important}
+button.success{background:linear-gradient(110deg,#16a34a,#15803d)!important;color:#fff!important}
+button.danger{background:#dc2626!important;color:#fff!important}
+/* Form phụ: một khung duy nhất, cùng bề ngang vùng form mẹ, thấp hơn form mẹ. */
+.fixwan-overlay{position:fixed;inset:0;z-index:100000;background:rgba(13,35,59,.48);display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}
+.fixwan-dialog{width:min(100%,740px);max-height:76vh;overflow:auto;background:linear-gradient(180deg,#fff 0%,#f4f9ff 100%);color:#172b45;border:1px solid #c9dff3;border-radius:15px;box-shadow:0 12px 34px rgba(0,35,75,.24);font-family:inherit;font-size:inherit;line-height:1.35;box-sizing:border-box}
+.fixwan-head{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(110deg,#0759ad,#0876cf);color:#fff;padding:10px 15px;border-radius:14px 14px 0 0;font-size:1.15em;font-weight:800}
+.fixwan-x{width:38px!important;min-width:38px!important;min-height:38px!important;padding:0!important;border:0!important;background:transparent!important;color:#fff!important;font-size:30px!important;line-height:1!important}
+.fixwan-serial{display:flex;align-items:center;gap:10px;padding:9px 14px;background:#e8f3ff;border-bottom:1px solid #d7e7f7;font-size:.95em}
+.fixwan-steps{padding:5px 12px}
+.fixwan-step{display:flex;align-items:center;gap:9px;padding:8px 4px;border-bottom:1px solid #e3edf7;min-height:49px;box-sizing:border-box}
+.fixwan-num{width:28px;height:28px;flex:0 0 28px;border-radius:50%;display:grid;place-items:center;background:#dce9f6;color:#42617f;font-weight:800;font-size:.88em}
+.fixwan-mark{width:22px;flex:0 0 22px;text-align:center;color:#8aa0b8;font-weight:900;font-size:1.15em}
+.fixwan-step-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
+.fixwan-step-copy b{font-size:.92em;font-weight:700}
+.fixwan-step-copy small{font-size:.76em;color:#73869b}
+.fixwan-step time{font-size:.75em;color:#64748b;white-space:nowrap}
+.fixwan-step.is-ok .fixwan-num,.fixwan-step.is-ok .fixwan-mark{background:#16a34a;color:#fff}
+.fixwan-step.is-ok .fixwan-step-copy small{color:#15803d;font-weight:700}
+.fixwan-step.is-running{background:#e5f2ff;border-radius:9px}
+.fixwan-step.is-running .fixwan-num{background:#0872c8;color:#fff}
+.fixwan-step.is-running .fixwan-mark,.fixwan-step.is-running .fixwan-step-copy small{color:#075eae}
+.fixwan-step.is-error .fixwan-num,.fixwan-step.is-error .fixwan-mark{background:#dc2626;color:#fff}
+.fixwan-step.is-error .fixwan-step-copy small{color:#b91c1c;font-weight:700}
+.fixwan-retry{display:none;flex:0 0 auto;margin-left:6px;padding:6px 10px!important;min-height:32px!important;border:0;border-radius:7px;background:#dc2626!important;color:#fff!important;font-size:12px!important;font-weight:800;white-space:nowrap;cursor:pointer}
+.fixwan-step.is-error .fixwan-retry{display:inline-flex;align-items:center;justify-content:center}
+.fixwan-retry:disabled{opacity:.55;cursor:wait}
+.fixwan-progress{padding:10px 14px 13px;border-top:1px solid #dce9f6}
+.fixwan-progress-head{display:flex;justify-content:space-between;gap:8px;font-size:.82em;margin-bottom:7px}
+.fixwan-track{height:9px;border-radius:20px;background:#d9e4ef;overflow:hidden}
+#fixWanModalBar{height:100%;width:0;background:linear-gradient(90deg,#16a34a,#0b8f4b);border-radius:20px;transition:width .25s}
+
+.fixwan-current{padding:0 14px 12px;font-size:.78em;color:#55718f;min-height:34px}
+.fixwan-manual-actions{display:flex;gap:10px;padding:0 14px 14px;position:sticky;bottom:0;background:#f4f9ff}
+.fixwan-manual-actions button{flex:1;min-height:44px!important;border:0;border-radius:9px;padding:9px 12px!important;font-weight:800;font-size:.9em!important;cursor:pointer}
+.fixwan-next{background:#0872c8!important;color:#fff!important}
+.fixwan-ignore{background:#64748b!important;color:#fff!important}
+.fixwan-retry-main{display:none;background:#dc2626!important;color:#fff!important}
+.fixwan-manual-actions button:disabled{opacity:.42!important;cursor:not-allowed!important;filter:grayscale(.3)}
+.fixwan-step.is-current{background:#e5f2ff;border-radius:9px}
+.fixwan-step.is-skipped .fixwan-num,.fixwan-step.is-skipped .fixwan-mark{background:#64748b;color:#fff}
+.fixwan-step.is-skipped .fixwan-step-copy small{color:#64748b;font-weight:700}
+@media(max-width:600px){.fixwan-manual-actions{gap:7px;padding:0 9px 10px}.fixwan-manual-actions button{min-height:40px!important;padding:7px 5px!important;font-size:.78em!important}}
+
+@media(max-width:600px){.fixwan-overlay{padding:8px}.fixwan-dialog{width:100%;max-height:74vh;border-radius:13px}.fixwan-head{padding:8px 12px}.fixwan-steps{padding:4px 9px}.fixwan-step{min-height:45px;padding:6px 2px}.fixwan-num{width:25px;height:25px;flex-basis:25px}.fixwan-mark{width:19px;flex-basis:19px}.fixwan-step time{font-size:.68em}}
+</style>
+<style id="fixwan-modal-sizing-override">
+/* Chỉ chỉnh hai form phụ FIX WAN; không tác động CSS form mẹ. */
+#fixWanCredentialModal .fixwan-dialog,
+#fixWanStepModal .fixwan-dialog{
+  /* Phóng form phụ 2 lần nhưng giữ bề ngang hiển thị bằng form mẹ. */
+  width:min(calc(var(--fixwan-parent-width, calc(100vw - 20px)) / 2), calc((100vw - 20px) / 2)) !important;
+  max-width:none !important;
+  max-height:39vh !important;
+  overflow:auto !important;
+  font-family:Arial, Helvetica, sans-serif !important;
+  font-size:18px !important;
+  line-height:1.35 !important;
+  zoom:2 !important;
+  transform:none !important;
+}
+#fixWanCredentialModal .fixwan-head,
+#fixWanStepModal .fixwan-head{
+  font-size:22px !important;
+  line-height:1.25 !important;
+}
+#fixWanCredentialModal .fixwan-credential-body{
+  padding:18px 20px 20px !important;
+  box-sizing:border-box !important;
+}
+#fixWanCredentialModal .fixwan-credential-body p{
+  margin:0 0 14px !important;
+  font-size:14px !important;
+  line-height:1.4 !important;
+  color:#58738f !important;
+}
+#fixWanCredentialModal .fixwan-credential-body label{
+  display:block !important;
+  margin:10px 0 5px !important;
+  font-size:17px !important;
+  line-height:1.3 !important;
+  font-weight:700 !important;
+}
+#fixWanCredentialModal .fixwan-credential-body input{
+  display:block !important;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  min-height:46px !important;
+  margin:0 0 12px !important;
+  padding:9px 12px !important;
+  box-sizing:border-box !important;
+  font-size:18px !important;
+  line-height:1.3 !important;
+  border:1px solid #bfd2e7 !important;
+  border-radius:8px !important;
+}
+#fixWanCredentialModal .fixwan-credential-actions{
+  display:flex !important;
+  flex-direction:row !important;
+  gap:12px !important;
+  margin-top:16px !important;
+}
+#fixWanCredentialModal .fixwan-credential-actions button{
+  flex:1 1 0 !important;
+  width:auto !important;
+  min-width:0 !important;
+  min-height:46px !important;
+  padding:9px 14px !important;
+  font-size:17px !important;
+  line-height:1.2 !important;
+  white-space:nowrap !important;
+}
+#fixWanStepModal .fixwan-dialog{font-size:18px !important}
+#fixWanStepModal .fixwan-step-copy b{font-size:17px !important;line-height:1.25 !important}
+#fixWanStepModal .fixwan-step-copy small{font-size:13px !important;line-height:1.25 !important}
+#fixWanStepModal .fixwan-step time{font-size:13px !important}
+#fixWanStepModal .fixwan-progress-head{font-size:15px !important}
+#fixWanStepModal .fixwan-current{font-size:13px !important}
+@media(max-width:600px){
+  #fixWanCredentialModal .fixwan-dialog,
+  #fixWanStepModal .fixwan-dialog{width:min(calc(var(--fixwan-parent-width, calc(100vw - 16px)) / 2), calc((100vw - 16px) / 2)) !important;max-width:none !important;max-height:41vh !important;zoom:2 !important}
+  #fixWanCredentialModal .fixwan-credential-body{padding:14px !important}
+  #fixWanCredentialModal .fixwan-head,#fixWanStepModal .fixwan-head{font-size:19px !important}
+}
+</style>
+<style id="onelink-four-actions-stack">
+#serialActionRow{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:8px!important;width:100%!important;margin-top:8px!important}
+#serialActionRow>button{display:block!important;width:100%!important;min-width:0!important;min-height:62px!important;height:auto!important;margin:0!important;padding:12px!important;border-radius:10px!important;font-size:20px!important;line-height:1.2!important;font-weight:800!important;text-align:center!important;white-space:normal!important}
+#serialActionRow #serialActionBtn{background:#0876cf!important;color:#fff!important}
+#serialActionRow #serialSearchBtn{background:#0f766e!important;color:#fff!important}
+#serialActionRow #resetPortBtn{background:#dc2626!important;color:#fff!important}
+#serialActionRow #fixWanBtn{background:#2563eb!important;color:#fff!important}
+</style>
 </head>
 <body>
 
@@ -657,8 +805,10 @@ pre{max-width:100%!important;overflow:auto!important}
     placeholder="VNPTxxxxxxx1;VNPTxxxxxx2">
 
   <div id="serialActionRow">
-    <button id="serialActionBtn" onclick="handleSerialInput()">KẾT NỐI / TÌM SERIAL</button>
+    <button type="button" id="serialActionBtn" onclick="handleConnectOnly()">KẾT NỐI MODEM</button>
+    <button type="button" id="serialSearchBtn" onclick="handleSearchOnly()">TÌM SERIAL</button>
     <button type="button" id="resetPortBtn" class="danger" onclick="resetPortFromSerial()">RESET PORT</button>
+    <button type="button" id="fixWanBtn" onclick="fixWanFromSerial()">FIX WAN</button>
   </div>
   
   <div id="connectProgress" class="feature-progress hidden">
@@ -2408,6 +2558,486 @@ async function resetPortFromSerial(){
   }
 }
 
+
+
+/* ===== BỔ SUNG FIX WAN TỪ FILE MẪU; GIỮ NGUYÊN API MODEM HIỆN CÓ ===== */
+let fixWanManualStepNumber=0;
+let fixWanStepHistory=[];
+let fixWanProgressModal=null;
+let fixWanProgressRows=[];
+let fixWanModalDismissed=false;
+let fixWanManualBusy=false;
+let fixWanManualIndex=0;
+let fixWanManualActions=[];
+let fixWanManualRetryAction=null;
+let fixWanManualIgnoreRequested=false;
+
+async function handleConnectOnly(){
+  const serials=parseSerialInput($('serial')?.value || '');
+  if(!serials.length){
+    toast('Vui lòng nhập Serial modem.',false);
+    return;
+  }
+  if(serials.length!==1){
+    toast('Kết nối modem chỉ hỗ trợ 1 Serial mỗi lần.',false);
+    return;
+  }
+  $('serial').value=serials[0];
+  await connectDevice();
+}
+
+async function handleSearchOnly(){
+  const serials=parseSerialInput($('serial')?.value || '');
+  if(!serials.length){
+    toast('Vui lòng nhập ít nhất 1 Serial cần tra cứu.',false);
+    return;
+  }
+  if(serials.length>50){
+    toast('Mỗi lần tra cứu tối đa 50 Serial.',false);
+    return;
+  }
+  await getBulkDeviceInfo(serials);
+}
+
+function fixWanIsTrue(v){
+  return v===true || v===1 || String(v).toLowerCase()==='true' || String(v)==='1';
+}
+
+function fixWanIsConnected(x){
+  const st=String(x?.connectionStatus??'').toLowerCase();
+  return ['connected','up','online','đã kết nối','ket noi'].some(k=>st.includes(k));
+}
+
+async function fixWanApiRequest(url, options, label){
+  try{
+    const response=await fetch(url,options);
+    const raw=await response.text();
+    let data;
+    try{data=JSON.parse(raw)}catch(_){
+      throw new Error(`Phản hồi không phải JSON hợp lệ (HTTP ${response.status}): ${String(raw||'').slice(0,500)}`);
+    }
+    // Dùng cùng tiêu chí thành công với API chính: HTTP OK và errorCode (nếu có) phải là 200.
+    if(!response.ok || (data && data.errorCode!==undefined && Number(data.errorCode)!==200)){
+      const apiMessage=data?.errorMessage||data?.message||data?.msg||('HTTP '+response.status);
+      throw new Error(apiMessage);
+    }
+    if(data && typeof data==='object'){
+      Object.defineProperty(data,'__fixWanHttpStatus',{value:response.status,enumerable:false});
+    }
+    return data;
+  }catch(e){
+    throw new Error(`${label}: ${e?.message||String(e)}`);
+  }
+}
+
+async function fixWanApiGet(path,params={}){
+  const q=Object.keys(params).map(k=>encodeURIComponent(k)+'='+encodeURIComponent(params[k]==null?'':params[k])).join('&');
+  const url=MODEM_API+'/'+String(path||'').replace(/^\/+/, '')+(q?'?'+q:'');
+  return fixWanApiRequest(url,{method:'GET',headers:modemHeaders()},params.command||path);
+}
+
+async function fixWanApiPost(payload){
+  return fixWanApiRequest(MODEM_API+'/deviceConfig',{
+    method:'POST',headers:modemHeaders(),body:JSON.stringify(payload||{})
+  },payload?.command||'API POST');
+}
+
+function fixWanChoosePppoe(list){
+  // Chỉ chọn WAN PPPoE mà API đã trả đủ cả Username và Password.
+  // Nếu một WAN đang hoạt động nhưng không có Password, không chọn nhầm nó
+  // khi một WAN PPPoE khác có đủ thông tin; nếu không có WAN nào đủ thì dừng.
+  const candidates=(list||[]).filter(x=>
+    String(x?.wanType??'').toLowerCase()==='wanpppconnection' &&
+    String(x?.userName??'').trim()!=='' &&
+    String(x?.password??'').trim()!==''
+  );
+  if(!candidates.length) throw new Error('Không đọc được đầy đủ Username/Password từ WAN PPPoE. Đã dừng, chưa xóa hoặc thay đổi WAN nào.');
+  const connected=candidates.filter(x=>fixWanIsTrue(x.enable) && fixWanIsConnected(x));
+  if(connected.length===1) return connected[0];
+  if(connected.length>1) throw new Error('Có nhiều WAN PPPoE đang Connected và có đủ tài khoản. Không thể tự chọn; đã dừng để tránh lấy nhầm.');
+  const enabled=candidates.filter(x=>fixWanIsTrue(x.enable));
+  if(enabled.length===1) return enabled[0];
+  if(candidates.length===1) return candidates[0];
+  throw new Error('Có nhiều WAN PPPoE có đủ tài khoản nhưng không xác định được WAN đang hoạt động. Đã dừng để tránh lấy nhầm.');
+}
+
+async function fixWanGetList(){
+  const d=await fixWanApiGet('/getDeviceConfig',{
+    modelName,
+    serialNumber:serial,
+    command:'getWanConfig'
+  });
+  if(!Array.isArray(d?.body)) throw new Error('API getWanConfig không trả về danh sách WAN hợp lệ.');
+  return d.body;
+}
+
+async function fixWanSendCreate(config){
+  // Payload dùng đúng tên trường của hàm doWanCreate hiện có.
+  const body={
+    wanType:config.wanType,
+    connectionType:config.connectionType,
+    wanName:config.wanName,
+    userName:config.userName,
+    password:config.password,
+    vlanPriority:config.vlanPriority,
+    vlanMuxID:config.vlanMuxID,
+    addressingType:config.addressingType,
+    ipv4Enable:!!config.ipv4Enable,
+    ipv6Enable:!!config.ipv6Enable,
+    natEnable:!!config.natEnable,
+    firewallEnable:!!config.firewallEnable,
+    wanIndex:config.wanIndex,
+    isDefaultGateway:!!config.isDefaultGateway
+  };
+  return fixWanApiPost({modelName,serialNumber:serial,command:'wanCreate',body});
+}
+
+function fixWanSameCore(a,b){
+  const keys=['wanType','connectionType','wanName','vlanMuxID','vlanPriority','userName','password','wanIfname'];
+  return keys.every(k=>String(a?.[k]??'')===String(b?.[k]??''));
+}
+
+function fixWanMatchParentWidth(overlay){
+  // Đo đúng card form mẹ đang chứa Serial và nút FIX WAN.
+  const parent=document.getElementById('serialActionRow')?.closest('.card');
+  const width=parent?.getBoundingClientRect().width;
+  if(width && Number.isFinite(width)) overlay.style.setProperty('--fixwan-parent-width',Math.round(width)+'px');
+  return overlay;
+}
+
+function fixWanAskPppoeCredentials(){
+  return new Promise(resolve=>{
+    const old=document.getElementById('fixWanCredentialModal');
+    if(old) old.remove();
+    const overlay=document.createElement('div');
+    overlay.id='fixWanCredentialModal';
+    overlay.className='fixwan-overlay fixwan-credential-overlay';
+    fixWanMatchParentWidth(overlay);
+    overlay.innerHTML=`
+      <section class="fixwan-dialog fixwan-credential-dialog" role="dialog" aria-modal="true" aria-label="Nhập tài khoản PPPoE">
+        <div class="fixwan-head"><strong>NHẬP TÀI KHOẢN PPPoE</strong><button type="button" class="fixwan-x" id="fixWanCredentialClose" aria-label="Đóng">×</button></div>
+        <div class="fixwan-credential-body">
+          <p>Nhập tài khoản sẽ dùng để tạo WAN PPPoE VLAN 11.</p>
+          <label for="fixWanPppoeUser">Username PPPoE</label>
+          <input id="fixWanPppoeUser" name="fixwan_manual_username" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
+          <label for="fixWanPppoePass">Password PPPoE</label>
+          <input id="fixWanPppoePass" name="fixwan_manual_password" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
+          <div class="fixwan-credential-actions">
+            <button type="button" id="fixWanCredentialCancel" class="secondary">HỦY</button>
+            <button type="button" id="fixWanCredentialOk" class="success">TIẾP TỤC</button>
+          </div>
+        </div>
+      </section>`;
+    document.body.appendChild(overlay);
+    const user=overlay.querySelector('#fixWanPppoeUser');
+    const pass=overlay.querySelector('#fixWanPppoePass');
+    const finish=value=>{overlay.remove();resolve(value);};
+    overlay.querySelector('#fixWanCredentialCancel').addEventListener('click',()=>finish(null));
+    overlay.querySelector('#fixWanCredentialClose').addEventListener('click',()=>finish(null));
+    overlay.querySelector('#fixWanCredentialOk').addEventListener('click',()=>{
+      const userName=String(user.value||'').trim();
+      const password=String(pass.value||'');
+      if(!userName){user.focus();toast('Vui lòng nhập tài khoản PPPoE.',false);return;}
+      if(!password){pass.focus();toast('Vui lòng nhập mật khẩu PPPoE.',false);return;}
+      finish({userName,password,ipv4Enable:true,ipv6Enable:true});
+    });
+    overlay.addEventListener('click',e=>{if(e.target===overlay) finish(null);});
+    user.focus();
+  });
+}
+
+function fixWanSameIndexZero(a,b){
+  const keys=['wanType','connectionType','wanName','vlanMuxID','wanIfname'];
+  return keys.every(k=>String(a?.[k]??'')===String(b?.[k]??''));
+}
+
+async function fixWanRepairVisa(pppoeUser){
+  const tokenData=typeof getValidToken==='function'?getValidToken():null;
+  if(!tokenData?.access_token) throw new Error('Chưa đăng nhập OneBSS hoặc access_token đã hết hạn.');
+  const now=new Date();
+  const pad=n=>String(n).padStart(2,'0');
+  const dateText=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+' '+pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
+  const timeText=pad(now.getDate())+'/'+pad(now.getMonth()+1)+'/'+now.getFullYear()+' '+pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
+  const apiUrl='/api/thicong/baoHong/doKiem';
+  const body={
+    kieu:10,
+    maTb:pppoeUser,
+    profile:{date:dateText,lyDo:'',newPass:'',speed:'',time:timeText},
+    wifis:[{authMode:null,enable:true,encrypt:null,index:0,password:'',ssid:'',type:null}],
+    hdtb_id:-1,
+    menu_id:10299
+  };
+  const response=await fetch(apiUrl,{
+    method:'POST',
+    headers:{
+      'accept':'application/json',
+      'content-type':'application/json',
+      'authorization':'Bearer '+tokenData.access_token,
+      'selectedmenuid':'10299',
+      'app-secret':typeof buildThicongAppSecret==='function'?buildThicongAppSecret(tokenData):''
+    },
+    body:JSON.stringify(body)
+  });
+  const raw=await response.text();
+  let data;
+  try{data=JSON.parse(raw||'{}');}catch(e){throw new Error('API VISA trả về dữ liệu không phải JSON: '+raw.slice(0,250));}
+  if(!response.ok) throw new Error('API VISA HTTP '+response.status+' — '+String(data?.message_detail||data?.message||data?.error||raw).slice(0,250));
+  if(data?.error_code && data.error_code!=='BSS-00000000') throw new Error('API VISA thất bại — '+String(data.message_detail||data.message||data.error_code));
+  if(data?.error && data.error!=='BSS-00000000') throw new Error('API VISA thất bại — '+String(data.message_detail||data.message||data.error));
+  return data;
+}
+
+function fixWanFlowStatus(state,text,percent){
+  const box=ensureFeatureProgress();
+  box.style.display='block';
+  const icon=state==='done'?'✓':state==='error'?'✗':'⏳';
+  $('fpText').textContent=icon+' '+text;
+  $('fpPercent').textContent=state==='error'?'LỖI':Math.max(0,Math.min(100,percent))+'%';
+  $('fpBar').style.width=Math.max(0,Math.min(100,percent))+'%';
+  $('fpBar').style.background=state==='error'?'#dc2626':state==='done'?'#16a34a':'#2563eb';
+  const log=$('fpLog');
+  log.textContent+=(log.textContent?'\n':'')+icon+' '+text;
+  log.scrollTop=log.scrollHeight;
+}
+
+function fixWanEnsureProgressModal(){
+  if(fixWanProgressModal && document.body.contains(fixWanProgressModal)) return fixWanProgressModal;
+  const overlay=document.createElement('div');
+  overlay.id='fixWanStepModal';
+  overlay.className='fixwan-overlay';
+  fixWanMatchParentWidth(overlay);
+  overlay.innerHTML=`<section class="fixwan-dialog" role="dialog" aria-modal="true" aria-label="Tiến trình FIX WAN">
+    <div class="fixwan-head"><strong>FIX WAN · TỪNG BƯỚC</strong><button type="button" class="fixwan-x" aria-label="Đóng">×</button></div>
+    <div class="fixwan-serial"><span>📡</span><b id="fixWanModalSerial"></b></div>
+    <div class="fixwan-steps" id="fixWanModalSteps"></div>
+    <div class="fixwan-progress"><div class="fixwan-progress-head"><b id="fixWanModalProgressText">Tiến độ: 0 / 6 bước</b><b id="fixWanModalPercent">0%</b></div><div class="fixwan-track"><div id="fixWanModalBar"></div></div></div>
+    <div class="fixwan-current" id="fixWanModalCurrent">Sẵn sàng. Nhấn NEXT để thực hiện bước 1.</div>
+    <div class="fixwan-manual-actions">
+      <button type="button" id="fixWanNextBtn" class="fixwan-next">NEXT →</button>
+      <button type="button" id="fixWanIgnoreBtn" class="fixwan-ignore">IGNORE</button>
+    </div>
+  </section>`;
+  document.body.appendChild(overlay);
+  overlay.querySelector('.fixwan-x').addEventListener('click',()=>{fixWanModalDismissed=true;overlay.style.display='none';});
+  overlay.querySelector('#fixWanNextBtn').addEventListener('click',fixWanManualNext);
+  overlay.querySelector('#fixWanIgnoreBtn').addEventListener('click',fixWanManualIgnore);
+  fixWanProgressModal=overlay;
+  fixWanProgressRows=FIX_WAN_STEPS.map(label=>({label,state:'wait',time:''}));
+  const list=overlay.querySelector('#fixWanModalSteps');
+  list.innerHTML=fixWanProgressRows.map((x,i)=>`<div class="fixwan-step" data-step="${i}"><span class="fixwan-num">${i+1}</span><span class="fixwan-mark">·</span><div class="fixwan-step-copy"><b>${x.label}</b><small>Chờ thực hiện</small></div><time></time></div>`).join('');
+  fixWanManualRender();
+  return overlay;
+}
+
+function fixWanManualRender(message){
+  const overlay=fixWanEnsureProgressModal();
+  if(!fixWanModalDismissed) overlay.style.display='flex';
+  const rows=overlay.querySelectorAll('.fixwan-step');
+  fixWanProgressRows.forEach((row,i)=>{
+    const el=rows[i]; if(!el) return;
+    el.classList.toggle('is-running',row.state==='run');
+    el.classList.toggle('is-ok',row.state==='ok');
+    el.classList.toggle('is-error',row.state==='error');
+    el.classList.toggle('is-skipped',row.state==='skip');
+    el.classList.toggle('is-current',i===fixWanManualIndex && row.state==='wait');
+    el.querySelector('.fixwan-mark').textContent=row.state==='ok'?'✓':row.state==='error'?'×':row.state==='run'?'◌':row.state==='skip'?'↷':'·';
+    el.querySelector('small').textContent=row.state==='ok'?'API THÀNH CÔNG':row.state==='error'?'API THẤT BẠI':row.state==='run'?'ĐANG GỌI API...':row.state==='skip'?'ĐÃ BỎ QUA':'Chờ thực hiện';
+    el.querySelector('time').textContent=row.time||'';
+  });
+  const completed=fixWanProgressRows.filter(x=>x.state==='ok'||x.state==='skip').length;
+  const pct=Math.round(completed/6*100);
+  overlay.querySelector('#fixWanModalProgressText').textContent=`Tiến độ: ${completed} / 6 bước`;
+  overlay.querySelector('#fixWanModalPercent').textContent=pct+'%';
+  overlay.querySelector('#fixWanModalBar').style.width=pct+'%';
+  overlay.querySelector('#fixWanModalCurrent').textContent=message|| (fixWanManualIndex>=6?'FIX WAN HOÀN TẤT.':`Bước ${fixWanManualIndex+1}: ${FIX_WAN_STEPS[fixWanManualIndex]}`);
+  const next=overlay.querySelector('#fixWanNextBtn');
+  const ignore=overlay.querySelector('#fixWanIgnoreBtn');
+  const failed=fixWanProgressRows[fixWanManualIndex]?.state==='error';
+  const finished=fixWanManualIndex>=6;
+  next.disabled=fixWanManualBusy||finished;
+  next.textContent=finished?'HOÀN TẤT':failed?'↻ RETRY':'NEXT →';
+  next.classList.toggle('is-retry',failed);
+  ignore.disabled=finished||fixWanManualIgnoreRequested;
+}
+
+function fixWanUpdateModal(stepIndex,state,message){
+  fixWanEnsureProgressModal();
+  if(stepIndex>=0&&stepIndex<6){
+    const row=fixWanProgressRows[stepIndex]; row.state=state;
+    if(['ok','error','skip'].includes(state)) row.time=new Date().toLocaleTimeString('vi-VN',{hour12:false});
+  }
+  fixWanManualRender(message);
+}
+
+function fixWanManualFinish(){
+  fixWanManualRender('✓ ĐÃ HOÀN TẤT TẤT CẢ CÁC BƯỚC ĐƯỢC CHỌN.');
+  fixWanFlowStatus('done','FIX WAN kết thúc theo lựa chọn từng bước.',100);
+}
+
+async function fixWanManualNext(){
+  if(fixWanManualBusy||fixWanManualIndex>=6) return;
+  const i=fixWanManualIndex;
+  const row=fixWanProgressRows[i];
+  const isRetry=row.state==='error';
+  if(row.state!=='wait'&&!isRetry) return;
+  // Không cho chạy các bước cần modem nếu người dùng đã bỏ qua kết nối modem.
+  if(i>=2 && fixWanProgressRows[1].state!=='ok'){
+    fixWanManualRender('Không thể tiếp tục: bước Kết nối modem chưa thành công. Hãy thực hiện lại hoặc đóng FIX WAN.');
+    return;
+  }
+  fixWanManualBusy=true;
+  row.state='run';
+  fixWanManualRender(`${isRetry?'Đang RETRY':'Đang thực hiện'} bước ${i+1}: ${FIX_WAN_STEPS[i]}...`);
+  fixWanFlowStatus('run',`FIX WAN bước ${i+1}/6 — ${FIX_WAN_STEPS[i]} — đang gọi API...`,Math.round(i/6*100));
+  try{
+    await fixWanManualActions[i]();
+    if(fixWanManualIgnoreRequested){
+      row.state='skip'; row.time=new Date().toLocaleTimeString('vi-VN',{hour12:false});
+      fixWanStepHistory.push({step:i+1,state:'skip',time:row.time});
+      fixWanManualIndex++;
+      fixWanManualRetryAction=null;
+      fixWanManualIgnoreRequested=false;
+      fixWanManualBusy=false;
+      if(fixWanManualIndex>=6){
+        fixWanManualFinish();
+      }else{
+        fixWanManualRender(`Đã IGNORE bước ${i+1} theo yêu cầu. API đang chạy lúc bấm IGNORE đã kết thúc; bước kế tiếp: ${fixWanManualIndex+1} — ${FIX_WAN_STEPS[fixWanManualIndex]}.`);
+      }
+      return;
+    }
+    row.state='ok'; row.time=new Date().toLocaleTimeString('vi-VN',{hour12:false});
+    fixWanStepHistory.push({step:i+1,state:'ok',time:row.time});
+    fixWanManualIndex++;
+    fixWanManualRetryAction=null;
+    fixWanManualBusy=false;
+    if(fixWanManualIndex>=6){
+      fixWanManualFinish();
+      toast('Đã hoàn tất các bước FIX WAN được chọn.',true);
+    }else{
+      const msg=`✓ Bước ${i+1} API thành công. NEXT đã được mở khóa cho bước ${fixWanManualIndex+1}: ${FIX_WAN_STEPS[fixWanManualIndex]}.`;
+      fixWanManualRender(msg);
+      fixWanFlowStatus('done',msg,Math.round(fixWanManualIndex/6*100));
+    }
+  }catch(e){
+    if(fixWanManualIgnoreRequested){
+      row.state='skip'; row.time=new Date().toLocaleTimeString('vi-VN',{hour12:false});
+      fixWanStepHistory.push({step:i+1,state:'skip',time:row.time,error:e?.message||String(e)});
+      fixWanManualIndex++;
+      fixWanManualRetryAction=null;
+      fixWanManualIgnoreRequested=false;
+      fixWanManualBusy=false;
+      if(fixWanManualIndex>=6) fixWanManualFinish();
+      else fixWanManualRender(`Đã IGNORE bước ${i+1}. Lỗi API phát sinh sau khi yêu cầu bỏ qua đã được bỏ qua; bước kế tiếp: ${fixWanManualIndex+1} — ${FIX_WAN_STEPS[fixWanManualIndex]}.`);
+      return;
+    }
+    row.state='error'; row.time=new Date().toLocaleTimeString('vi-VN',{hour12:false});
+    fixWanManualRetryAction=fixWanManualActions[i];
+    fixWanManualBusy=false;
+    const msg=`Bước ${i+1} thất bại: ${e?.message||String(e)}. Nút NEXT đã đổi thành RETRY; bấm lại để gọi lại API của đúng bước này.`;
+    fixWanManualRender(msg);
+    fixWanFlowStatus('error',msg,Math.round(i/6*100));
+    toast('FIX WAN không thành công: '+(e?.message||String(e)),false);
+  }
+}
+
+async function fixWanManualRetry(){
+  if(fixWanManualBusy||!fixWanManualRetryAction) return;
+  const row=fixWanProgressRows[fixWanManualIndex];
+  if(!row||row.state!=='error') return;
+  row.state='wait';
+  await fixWanManualNext();
+}
+
+function fixWanManualIgnore(){
+  if(fixWanManualIndex>=6||fixWanManualIgnoreRequested) return;
+  const i=fixWanManualIndex;
+  const row=fixWanProgressRows[i];
+  if(!row) return;
+  if(fixWanManualBusy){
+    // Không thể thu hồi API đã gửi đi; ghi nhận yêu cầu bỏ qua và chờ request hiện tại kết thúc.
+    fixWanManualIgnoreRequested=true;
+    fixWanManualRender(`Đã nhận IGNORE bước ${i+1}. Đang chờ API hiện tại kết thúc; kết quả của bước này sẽ không được dùng.`);
+    return;
+  }
+  if(row.state!=='wait'&&row.state!=='error') return;
+  row.state='skip';
+  row.time=new Date().toLocaleTimeString('vi-VN',{hour12:false});
+  fixWanStepHistory.push({step:i+1,state:'skip',time:row.time});
+  fixWanManualRetryAction=null;
+  fixWanManualIndex++;
+  if(fixWanManualIndex>=6) fixWanManualFinish();
+  else fixWanManualRender(`Đã IGNORE bước ${i+1}. Bước kế tiếp: ${fixWanManualIndex+1} — ${FIX_WAN_STEPS[fixWanManualIndex]}.`);
+}
+
+async function fixWanFromSerial(){
+  if(!beginAction()) return;
+  fixWanManualStepNumber=0;
+  fixWanStepHistory=[];
+  fixWanProgressModal=null;
+  fixWanProgressRows=[];
+  fixWanModalDismissed=false;
+  fixWanManualBusy=false;
+  fixWanManualIndex=0;
+  fixWanManualRetryAction=null;
+  fixWanManualIgnoreRequested=false;
+  try{
+    const serialInput=parseSerialInput($('serial')?.value||'');
+    if(serialInput.length!==1) throw new Error('FIX WAN yêu cầu nhập đúng 1 Serial modem.');
+    progressStart('Bắt đầu quy trình FIX WAN theo từng bước...');
+    progressStep('Vui lòng nhập tài khoản PPPoE mới...',5);
+    const credentials=await fixWanAskPppoeCredentials();
+    if(!credentials){progressStep('Đã hủy FIX WAN.',100);return;}
+
+    const targetSerial=serialInput[0];
+    let before=null, remove=[];
+    fixWanManualActions=[
+      // 1. VISA: token/header giống RESET PORT, chỉ maTb là Username PPPoE mới.
+      ()=>fixWanRepairVisa(credentials.userName),
+      // 2. Kết nối modem.
+      async()=>{
+        serial=targetSerial; connectedSerial='';
+        const deviceInfo=await fixWanApiGet('/getDeviceInfo',{serialNumber:targetSerial});
+        const deviceBody=deviceInfo?.body||{};
+        modelName=String(deviceBody.modelName||'GW040-NS').trim();
+        connectedSerial=targetSerial;
+        if($('deviceTitle')) $('deviceTitle').textContent=`${targetSerial} · ${modelName}`;
+        $('login')?.classList.add('hidden'); $('home')?.classList.remove('hidden');
+        status('Đã kết nối modem thành công.');
+      },
+      // 3. Đọc WAN và xác thực dữ liệu trước khi cho phép xóa.
+      async()=>{
+        const d=await fixWanApiGet('/getDeviceConfig',{modelName,serialNumber:targetSerial,command:'getWanConfig'});
+        if(!Array.isArray(d?.body)) throw new Error('API getWanConfig không trả về danh sách WAN hợp lệ.');
+        before=d.body;
+        if(!before.length) throw new Error('Không có WAN nào được trả về.');
+        const keep=before.filter(x=>Number(x?.wanIndex)===0);
+        if(keep.length!==1) throw new Error('Không xác định được duy nhất WAN Index 0 để giữ lại.');
+        for(const x of before){if(!Number.isInteger(Number(x?.wanIndex))||!String(x?.wanType??'').trim()) throw new Error(`WAN có Index/Type không hợp lệ (${x?.wanIndex??'không rõ'}).`);}
+        remove=before.filter(x=>Number(x?.wanIndex)!==0);
+        window.fixWanBackup={serial:targetSerial,modelName,wanList:JSON.parse(JSON.stringify(before)),createdAt:new Date().toISOString()};
+      },
+      // 4. Xóa các WAN khác Index 0. NEXT khóa trong suốt toàn bộ chuỗi API xóa.
+      async()=>{
+        if(!Array.isArray(before)) throw new Error('Chưa có dữ liệu WAN đã đọc. Không thể xóa.');
+        for(let n=0;n<remove.length;n++){
+          const x=remove[n];
+          await fixWanApiPost({command:'wanDelete',serialNumber:targetSerial,modelName,body:{wanIndex:Number(x.wanIndex),wanType:String(x.wanType).trim()}});
+        }
+      },
+      // 5. Tạo Bridge VLAN 111.
+      ()=>fixWanSendCreate({wanType:'bridge',connectionType:'PPPoE_Bridged',wanName:'BRIDGE_VLAN111',userName:'',password:'',vlanPriority:0,vlanMuxID:111,addressingType:'',ipv4Enable:false,ipv6Enable:false,natEnable:false,firewallEnable:false,wanIndex:1,isDefaultGateway:false}),
+      // 6. Tạo PPPoE VLAN 11.
+      ()=>fixWanSendCreate({wanType:'WANPPPConnection',connectionType:'IP_Routed',wanName:'PPPOE_VLAN11',userName:credentials.userName,password:credentials.password,vlanPriority:0,vlanMuxID:11,addressingType:'',ipv4Enable:credentials.ipv4Enable,ipv6Enable:credentials.ipv6Enable,natEnable:credentials.ipv4Enable||credentials.ipv6Enable,firewallEnable:false,wanIndex:2,isDefaultGateway:true})
+    ];
+    fixWanEnsureProgressModal();
+    fixWanManualRender('Sẵn sàng. Bấm NEXT để gọi API Sửa lỗi VISA. NEXT sẽ khóa trong lúc chờ API phản hồi.');
+    progressStep('Đã chuẩn bị xong. Nhấn NEXT để thực hiện từng bước FIX WAN.',8);
+  }catch(e){
+    progressError(e.message); toast('Không thể khởi tạo quy trình FIX WAN: '+e.message,false);
+  }finally{
+    endAction();
+  }
+}
 </script>
 </body>
 </html>

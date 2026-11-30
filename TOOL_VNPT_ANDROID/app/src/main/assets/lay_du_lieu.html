@@ -45,10 +45,8 @@
     if(token.expires_at&&Date.now()/1000>=Number(token.expires_at))return null;
     return token;
   }
-  function responseText(value){return String(value||'').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<\/p\s*>/gi,'\n').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/\r/g,'');}
-  function extractSlid(value){const text=responseText(value);const m=text.match(/(?:Số\s*ảo|SLID)\s*[:：]\s*([^\s<]+)/i);return m?m[1].trim():'';}
-  function extractPppoeUser(value){const text=responseText(value);const m=text.match(/(?:^|\n)\s*Account\s*[:：]\s*([^\n<]+)/i);return m?m[1].trim():'';}
-  function extractPppoePassword(value){const text=responseText(value);const m=text.match(/(?:^|\n)\s*Mật khẩu\s*[:：]\s*([^\n<]+)/i);return m?m[1].trim():'';}
+  function extractSlid(value){const text=String(value||'').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<[^>]*>/g,' ');const m=text.match(/(?:Số\s*ảo|SLID)\s*[:：]\s*([^\s<]+)/i);return m?m[1].trim():'';}
+  function extractPppoePassword(value){const m=String(value||'').match(/(?:<br\s*\/?\s*>|\r?\n|^)\s*Mật khẩu\s*:\s*([^<\r\n]+)/i);return m?m[1].trim():'';}
   function extractWifi(value){
     const text=String(value||'').replace(/<br\s*\/?\s*>/gi,'\n');
     const records=Array.from(text.matchAll(/\[([^\]]*\bssid\s*:[^\]]*)\]/gi),m=>m[1]);
@@ -61,37 +59,27 @@
   }
   async function run(){
     const lookup=new URLSearchParams(location.search).get('lookup')||'';
-    if(!lookup){sendResult({ok:false,error:'Nhập ACC hoặc SLID thuê bao rồi bấm LẤY THÔNG TIN.'});return;}
+    if(!lookup){sendResult({ok:false,error:'Nhập ACC thuê bao rồi bấm LẤY THÔNG TIN.'});return;}
     const token=validToken();
     if(!token){sendResult({ok:false,error:'Phiên đăng nhập VNPT TOOL đã hết hạn hoặc chưa có. Hãy đăng nhập lại.'});return;}
-    const success=data=>!!data&&(!data.error||data.error==='BSS-00000000');
     try{
-      // Loại 0 phải chạy trước để lấy Account PPPoE, bất kể người dùng nhập ACC hay SLID.
-      const first=await Promise.allSettled([request(0,lookup,token),request(3,lookup,token)]);
-      const info=first[0].status==='fulfilled'?first[0].value:null;
-      const wifiResult=first[1].status==='fulfilled'?first[1].value:null;
-      const fields={slid:'',pppoeUser:'',pppoePassword:'',wifi2gName:'',wifi2gPassword:'',wifi5gName:'',wifi5gPassword:''};
-      if(info&&success(info)){
-        fields.slid=extractSlid(info.data);
-        fields.pppoeUser=extractPppoeUser(info.data);
-      }
-
-      // Chỉ gọi VISA loại 10 sau khi đã lấy được Account từ phản hồi loại 0.
-      let visa=null;
-      if(fields.pppoeUser){
-        try{visa=await request(10,fields.pppoeUser,token);}catch(e){syncLog('Không lấy được dữ liệu VISA loại 10.',e.message||String(e));}
-        if(visa&&success(visa))fields.pppoePassword=extractPppoePassword(visa.data);
-      }
-
+      const results=await Promise.allSettled([request(0,lookup,token),request(3,lookup,token),request(10,lookup,token)]);
+      const info=results[0].status==='fulfilled'?results[0].value:null;
+      const wifiResult=results[1].status==='fulfilled'?results[1].value:null;
+      const visa=results[2].status==='fulfilled'?results[2].value:null;
+      const success=data=>!!data&&(!data.error||data.error==='BSS-00000000');
+      const fields={slid:'',pppoeUser:lookup,pppoePassword:'',wifi2gName:'',wifi2gPassword:'',wifi5gName:'',wifi5gPassword:''};
+      if(info&&success(info))fields.slid=extractSlid(info.data);
+      if(visa&&success(visa))fields.pppoePassword=extractPppoePassword(visa.data);
       let wifi=extractWifi(wifiResult&&success(wifiResult)?wifiResult.data:'');
       for(let retry=1;retry<=2&&(!wifi.wifi2gName||!wifi.wifi5gName);retry++){
         await new Promise(resolve=>setTimeout(resolve,1200));
         try{const next=await request(3,lookup,token);if(success(next))wifi=extractWifi(next.data);}catch(e){}
       }
       fields.wifi2gName=wifi.wifi2gName;fields.wifi2gPassword=wifi.wifi2gPassword;fields.wifi5gName=wifi.wifi5gName;fields.wifi5gPassword=wifi.wifi5gPassword;
-      const got=[];if(fields.slid)got.push('SLID');if(fields.pppoeUser)got.push('PPPoE Username');if(fields.pppoePassword)got.push('mật khẩu PPPoE');if(fields.wifi2gName)got.push('Wi-Fi 2.4 GHz');if(fields.wifi5gName)got.push('Wi-Fi 5 GHz');
-      const missing=[];if(!fields.slid)missing.push('SLID');if(!fields.pppoeUser)missing.push('PPPoE Username (Account từ API loại 0)');if(!fields.pppoePassword)missing.push('mật khẩu PPPoE (VISA loại 10)');if(!fields.wifi2gName)missing.push('Wi-Fi 2.4 GHz');if(!fields.wifi5gName)missing.push('Wi-Fi 5 GHz');
-      if(!got.length){const errors=first.filter(x=>x.status==='rejected').map(x=>x.reason&&x.reason.message).filter(Boolean);sendResult({ok:false,error:'API không trả dữ liệu để điền'+(errors.length?': '+errors.join(' | '):'. Kiểm tra ACC/SLID thuê bao.')});return;}
+      const got=[];if(fields.slid)got.push('SLID');if(fields.pppoePassword)got.push('mật khẩu PPPoE');if(fields.wifi2gName)got.push('Wi-Fi 2.4 GHz');if(fields.wifi5gName)got.push('Wi-Fi 5 GHz');
+      const missing=[];if(!fields.slid)missing.push('SLID');if(!fields.pppoePassword)missing.push('mật khẩu PPPoE');if(!fields.wifi2gName)missing.push('Wi-Fi 2.4 GHz');if(!fields.wifi5gName)missing.push('Wi-Fi 5 GHz');
+      if(!got.length){const errors=results.filter(x=>x.status==='rejected').map(x=>x.reason&&x.reason.message).filter(Boolean);sendResult({ok:false,error:'API không trả dữ liệu để điền'+(errors.length?': '+errors.join(' | '):'. Kiểm tra ACC thuê bao.')});return;}
       sendResult({ok:true,fields,summary:'Đã lấy: '+got.join(', ')+(missing.length?'. Còn thiếu: '+missing.join(', '):'.')});
     }catch(error){sendResult({ok:false,error:'Lỗi lấy dữ liệu thuê bao: '+(error.message||error)});}
   }
