@@ -5,6 +5,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.net.Network;
+import android.os.Build;
+import android.os.Environment;
+import android.content.ContentValues;
+import android.provider.MediaStore;
+import java.io.File;
 import android.os.Handler;
 import android.os.Looper;
 import android.webkit.JavascriptInterface;
@@ -124,6 +129,78 @@ public final class WebBridge {
                 putError(result, error);
             }
             deliver(id, result);
+        });
+    }
+
+    /**
+     * Save an HTML export into the public Downloads collection on Android 10+.
+     * Older Android versions use the app-specific Downloads directory.
+     */
+    @JavascriptInterface
+    public void saveHtmlFile(String fileName, String htmlContent) {
+        executor.execute(() -> {
+            String savedName = fileName == null ? "ket_qua_serial.html" : fileName;
+            savedName = savedName.replaceAll("[\\\\/:*?\"<>|]", "_");
+            if (!savedName.toLowerCase(Locale.US).endsWith(".html")) {
+                savedName += ".html";
+            }
+
+            try {
+                byte[] content = (htmlContent == null ? "" : htmlContent)
+                        .getBytes(StandardCharsets.UTF_8);
+                String location;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentValues values = new ContentValues();
+                    values.put(MediaStore.MediaColumns.DISPLAY_NAME, savedName);
+                    values.put(MediaStore.MediaColumns.MIME_TYPE, "text/html");
+                    values.put(MediaStore.MediaColumns.RELATIVE_PATH,
+                            Environment.DIRECTORY_DOWNLOADS);
+                    values.put(MediaStore.MediaColumns.IS_PENDING, 1);
+
+                    android.content.ContentResolver resolver =
+                            webView.getContext().getContentResolver();
+                    Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                    if (uri == null) throw new IOException("Android không tạo được file trong Download");
+                    try (java.io.OutputStream output = resolver.openOutputStream(uri)) {
+                        if (output == null) throw new IOException("Không mở được file để ghi");
+                        output.write(content);
+                        output.flush();
+                    } catch (Exception writeError) {
+                        resolver.delete(uri, null, null);
+                        throw writeError;
+                    }
+                    ContentValues completed = new ContentValues();
+                    completed.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                    resolver.update(uri, completed, null, null);
+                    location = "Download/" + savedName;
+                } else {
+                    File directory = webView.getContext().getExternalFilesDir(
+                            Environment.DIRECTORY_DOWNLOADS);
+                    if (directory == null) throw new IOException("Không truy cập được thư mục Download");
+                    if (!directory.exists() && !directory.mkdirs()) {
+                        throw new IOException("Không tạo được thư mục Download");
+                    }
+                    File outputFile = new File(directory, savedName);
+                    try (FileOutputStream output = new FileOutputStream(outputFile)) {
+                        output.write(content);
+                        output.flush();
+                    }
+                    location = outputFile.getAbsolutePath();
+                }
+
+                final String message = "Đã lưu " + savedName + " tại " + location;
+                diag("FILE", message);
+                webView.post(() -> webView.evaluateJavascript(
+                        "window.onNativeHtmlSaved && window.onNativeHtmlSaved(true," +
+                                JSONObject.quote(message) + ")", null));
+            } catch (Exception error) {
+                diag("FILE!", "Lưu HTML thất bại: " + Log.getStackTraceString(error));
+                final String message = error.getMessage() == null
+                        ? "Không lưu được file HTML" : error.getMessage();
+                webView.post(() -> webView.evaluateJavascript(
+                        "window.onNativeHtmlSaved && window.onNativeHtmlSaved(false," +
+                                JSONObject.quote(message) + ")", null));
+            }
         });
     }
 
