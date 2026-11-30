@@ -767,6 +767,38 @@ button.danger{background:#dc2626!important;color:#fff!important}
   #fixWanCredentialModal .fixwan-credential-body{padding:14px !important}
   #fixWanCredentialModal .fixwan-head,#fixWanStepModal .fixwan-head{font-size:19px !important}
 }
+/* FIX WAN: form phụ có cùng chiều rộng với card mẹ, tỷ lệ chữ/khoảng cách vừa màn hình Android. */
+#fixWanCredentialModal .fixwan-dialog,
+#fixWanStepModal .fixwan-dialog{
+  width:min(var(--fixwan-parent-width, calc(100vw - 20px)), calc(100vw - 20px)) !important;
+  max-width:none !important;
+  max-height:78vh !important;
+  zoom:1 !important;
+  font-size:15px !important;
+  line-height:1.35 !important;
+}
+#fixWanCredentialModal .fixwan-head,
+#fixWanStepModal .fixwan-head{font-size:17px !important;padding:9px 12px !important}
+#fixWanCredentialModal .fixwan-credential-body{padding:12px 14px 14px !important}
+#fixWanCredentialModal .fixwan-credential-body p{font-size:13px !important;margin-bottom:10px !important}
+#fixWanCredentialModal .fixwan-credential-body label{font-size:14px !important;margin:9px 0 5px !important}
+#fixWanCredentialModal .fixwan-credential-body input{font-size:16px !important;min-height:42px !important;margin-bottom:9px !important}
+#fixWanCredentialModal .fixwan-credential-actions{gap:8px !important;margin-top:12px !important}
+#fixWanCredentialModal .fixwan-credential-actions button{font-size:14px !important;min-height:42px !important;padding:8px 10px !important}
+#fixWanStepModal .fixwan-steps{padding:4px 10px !important}
+#fixWanStepModal .fixwan-step{min-height:42px !important;padding:6px 3px !important;gap:7px !important}
+#fixWanStepModal .fixwan-step-copy b{font-size:14px !important}
+#fixWanStepModal .fixwan-step-copy small,
+#fixWanStepModal .fixwan-step time{font-size:11px !important}
+#fixWanStepModal .fixwan-progress{padding:8px 12px 10px !important}
+#fixWanStepModal .fixwan-progress-head{font-size:12px !important}
+#fixWanStepModal .fixwan-current{font-size:12px !important;min-height:28px !important;padding:0 12px 9px !important}
+#fixWanStepModal .fixwan-manual-actions{gap:8px !important;padding:0 12px 12px !important}
+#fixWanStepModal .fixwan-manual-actions button{font-size:14px !important;min-height:42px !important}
+@media(max-width:600px){
+  #fixWanCredentialModal .fixwan-dialog,
+  #fixWanStepModal .fixwan-dialog{width:min(var(--fixwan-parent-width, calc(100vw - 16px)), calc(100vw - 16px)) !important;max-height:80vh !important;zoom:1 !important}
+}
 </style>
 <style id="onelink-four-actions-stack">
 #serialActionRow{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:8px!important;width:100%!important;margin-top:8px!important}
@@ -839,6 +871,7 @@ button.danger{background:#dc2626!important;color:#fff!important}
     <div id="bulkSummary"></div>
     <div id="bulkResult"></div>
 
+    <button type="button" class="secondary" onclick="saveBulkResultHtml()">💾 LƯU KẾT QUẢ HTML</button>
     <button type="button" class="secondary" onclick="clearBulkResult()">XÓA KẾT QUẢ</button>
   </div>
 </section>
@@ -1165,6 +1198,65 @@ function setBulkProgress(text,percent,log){
   }
 }
 
+let bulkExportRows=[];
+
+function saveBulkResultHtml(){
+  if(!bulkExportRows.length){
+    toast('Chưa có dữ liệu tra cứu. Hãy tra cứu Serial trước khi lưu.',false);
+    return;
+  }
+
+  const clean=function(value){
+    return String(value ?? '').trim();
+  };
+  const escapeHtml=function(value){
+    return clean(value).replace(/[&<>"']/g,function(char){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char];
+    });
+  };
+  const rows=bulkExportRows.map(function(row){
+    return [
+      [row.serial,row.serialVatTu].filter(Boolean).map(clean).join(' / ') || '—',
+      [row.menID,row.pppoeUsername].filter(Boolean).map(clean).join(' / ') || '—'
+    ];
+  });
+  const tableRows=rows.map(function(item,index){
+    return '<tr><td class="stt">'+(index+1)+'</td><td>'+escapeHtml(item[0])+'</td><td>'+escapeHtml(item[1])+'</td></tr>';
+  }).join('\n');
+
+  const now=new Date();
+  const pad=function(value){return String(value).padStart(2,'0');};
+  const stamp=now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+'_'+
+    pad(now.getHours())+pad(now.getMinutes())+pad(now.getSeconds());
+  const html='<!DOCTYPE html>\n<html lang="vi">\n<head>\n'+
+    '<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'+
+    '<title>Kết quả tra cứu Serial</title>\n<style>\n'+
+    'body{font-family:Arial,sans-serif;background:#f4f6f8;color:#222;margin:0;padding:24px}\n'+
+    '.wrap{max-width:1100px;margin:0 auto;background:#fff;padding:24px;border-radius:10px;box-shadow:0 2px 12px #00000012}\n'+
+    'h2{margin:0 0 8px;color:#173b63} .meta{color:#555;margin:0 0 18px}\n'+
+    'table{width:100%;border-collapse:collapse;table-layout:auto}\n'+
+    'th,td{border:1px solid #cbd5e1;padding:12px 14px;text-align:left;overflow-wrap:anywhere}\n'+
+    'th{background:#eaf1f8;color:#173b63;font-weight:700} tbody tr:nth-child(even){background:#f8fafc}\n'+
+    'th:first-child,td:first-child{width:54px;text-align:center}\n'+
+    '@media(max-width:600px){body{padding:8px}.wrap{padding:12px}th,td{padding:8px;font-size:13px}}\n'+
+    '</style>\n</head>\n<body><main class="wrap">\n'+
+    '<h2>KẾT QUẢ TRA CỨU SERIAL</h2>\n'+
+    '<p class="meta">Số lượng: '+rows.length+' Serial &nbsp; | &nbsp; Thời gian lưu: '+escapeHtml(now.toLocaleString('vi-VN'))+'</p>\n'+
+    '<table><thead><tr><th>STT</th><th>Serial / Serial Vật tư</th><th>MenID / PPPoE</th></tr></thead>\n'+
+    '<tbody>'+tableRows+'</tbody></table>\n</main>\n</body>\n</html>';
+
+  const blob=new Blob(['\uFEFF',html],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;
+  link.download='ket_qua_serial_'+stamp+'.html';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+  toast('Đã xuất kết quả tra cứu thành file HTML.',true);
+}
+
 function renderBulkResults(rows){
   const summary=$('bulkSummary');
   const result=$('bulkResult');
@@ -1245,6 +1337,7 @@ async function getBulkDeviceInfo(serials){
   $('bulkProgressLog').textContent='';
 
   const rows=[];
+  bulkExportRows=[];
   setBulkProgress('Bắt đầu...',0);
 
   for(let i=0;i<serials.length;i++){
@@ -1311,6 +1404,7 @@ async function getBulkDeviceInfo(serials){
     }
 
     rows.push(row);
+    bulkExportRows=rows.slice();
     renderBulkResults(rows);
 
     const logParts=[];
@@ -1342,6 +1436,7 @@ async function getBulkDeviceInfo(serials){
 }
 
 function clearBulkResult(){
+  bulkExportRows=[];
   if($('bulkSummary'))$('bulkSummary').innerHTML='';
   if($('bulkResult'))$('bulkResult').innerHTML='';
   if($('bulkProgressLog'))$('bulkProgressLog').textContent='';
